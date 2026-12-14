@@ -4,13 +4,23 @@
 
 An open-source, browser-based physics laboratory and embeddable JavaScript simulation library for teachers, students and developers.
 
-## First experiments
+## Experiments (13 interactive labs)
 
 | Experiment | Concepts |
 | --- | --- |
 | Refraction & wavefronts | Snell's law, refractive index, wavelength, total internal reflection |
 | Projectile motion | Independent motion components, flight time, range and height |
 | Simple pendulum | Small-angle oscillation, period, gravity and length |
+| Vector addition | Components, resultant and direction |
+| Uniform acceleration | Displacement and velocity graphs |
+| Newton's second law and friction | Net force and acceleration |
+| Mechanical energy | Free fall and energy conservation |
+| Collisions | Momentum, restitution and kinetic energy |
+| Circular motion | Tangential velocity, centripetal force |
+| Travelling wave | Amplitude, wavelength and frequency |
+| Ohm's law | Current, resistance and power |
+| Plane mirror | Law of reflection |
+| Convex lens | Real and virtual images |
 
 ## Curriculum and public demo
 
@@ -39,7 +49,7 @@ Host this project, then use an iframe pointing to its URL:
   style="border:0" loading="lazy"></iframe>
 ```
 
-Available IDs: refraction, projectile, pendulum. No accounts, tracking, backend or API keys.
+Available IDs are listed in `src/curriculum.mjs`; see the [live lab](https://cloudxpressions.github.io/OpenPhysics/). No accounts, tracking, backend or API keys.
 
 ## Architecture
 

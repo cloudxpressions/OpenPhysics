@@ -1,3 +1,4 @@
+import {extraLabs} from './labs-extra.mjs';
 import {refraction, projectile, pendulum, deg} from './physics.mjs';
 const f=(n,d=2)=>n.toFixed(d);
 const param=(id,label,min,max,step,value,unit='')=>({id,label,min,max,step,value,unit});
@@ -53,4 +54,5 @@ export const labs=[
   draw(c,w,h,p,t){grid(c,w,h);const m=pendulum(p.length,p.amp,p.g,t),x=w/2,y=50,L=(h-95)*(.45+.55*p.length/3),bx=x+L*Math.sin(m.angle),by=y+L*Math.cos(m.angle);
     line(c,x-45,y,x+45,y,'#b8cadb',5);line(c,x,y,x,y+L+10,'#70869e',1,[5,5]);c.strokeStyle='#3c566d';c.beginPath();c.arc(x,y,L,Math.PI/2-p.amp*Math.PI/180,Math.PI/2+p.amp*Math.PI/180);c.stroke();line(c,x,y,bx,by,'#d4e4f4',2);dot(c,x,y,4,'#fff');dot(c,bx,by,13);label(c,'θ = '+f(deg(m.angle),1)+'°',x+18,y+42);label(c,'L = '+f(p.length)+' m',bx+20,by-10);
   }}
+ ,...extraLabs
 ];

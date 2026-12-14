@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {vector,kinematics,forceMotion,energy,collision,circular,wave,ohm,mirror,lens} from '../src/models-extra.mjs';
+import {labs} from '../src/labs.mjs';
+import {modules} from '../src/curriculum.mjs';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);
+test('vectors: perpendicular and cancellation',()=>{near(vector(3,4,90).magnitude,5);assert.equal(vector(5,5,180).direction,null);});
+test('kinematics: reversal',()=>{near(kinematics(4,-2,2).v,0);near(kinematics(4,-2,2).x,4);});
+test('friction: static and moving',()=>{near(forceMotion(5,10,.2,10,1).a,0);near(forceMotion(5,20,.2,10,2).x,4);});
+test('energy: equal PE and KE at halfway',()=>{const m=energy(2,10,10,.5);near(m.pe,100);near(m.ke,100);near(m.total,200);});
+test('collisions conserve momentum, elastic KE; inelastic stick',()=>{for(const e of [0,.5,1]){const m=collision(2,3,4,0,e);near(2*m.v1+3*m.v2,m.P);near(m.v2-m.v1,4*e);assert.ok(m.after<=m.before+1e-8);if(e===1)near(m.after,m.before);if(e===0)near(m.v1,m.v2);}});
+test('circular motion',()=>{const m=circular(2,4,3);near(m.a,8);near(m.F,24);near(m.T,Math.PI);});
+test('wave speed and phase',()=>{near(wave(2,4,3,1,0).y,2);near(wave(2,4,3,0,0).speed,12);});
+test('Ohm and power',()=>{near(ohm(12,6).I,2);near(ohm(12,6).P,24);assert.throws(()=>ohm(12,0));});
+test('mirror',()=>{near(mirror(60).r,60);near(mirror(60).deviation,60);});
+test('convex lens real, focal and virtual',()=>{near(lens(10,20).v,20);near(lens(10,20).m,-1);assert.equal(lens(10,10).v,null);near(lens(10,5).v,-10);near(lens(10,5).m,2);});
+test('every lab is uniquely catalogued and can render at default and extreme parameters',()=>{const ids=modules.flatMap(m=>m.chapters.flatMap(c=>c.slice(1)));assert.equal(new Set(ids).size,ids.length);assert.deepEqual([...ids].sort(),labs.map(l=>l.id).sort());const context=new Proxy({}, {get:()=> (...args)=>{for(const a of args)if(typeof a==='number')assert.ok(Number.isFinite(a));},set:()=>true});for(const lab of labs){for(const key of ['value','min','max']){const p=Object.fromEntries(lab.params.map(x=>[x.id,x[key]]));for(const t of [0,.5,2.5]){assert.ok(lab.readings(p,t).length);lab.draw(context,320,290,p,t);}}}});

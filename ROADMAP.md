@@ -6,12 +6,13 @@
 - [x] Pure physics models and regression tests
 - [x] URL-addressable iframe embedding
 - [ ] Browser and assistive-technology testing
-- [ ] Publish a public hosted demo
+- [x] Publish a public hosted demo
 
 ## v0.2 — Mechanics and optics
 - [ ] Three.js 3D wavefronts, including orbit camera and sectional views
-- [ ] Plane mirrors, lenses, prisms and interference
-- [ ] Newton's laws, friction, collisions, energy and circular motion
+- [x] Plane mirrors and convex lenses
+- [ ] Prisms and interference
+- [x] Newton's second law, friction, collisions, energy and circular motion
 - [ ] Live graphs and numerical data export
 - [ ] English/Tamil lesson content
 

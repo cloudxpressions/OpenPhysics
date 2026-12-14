@@ -1,7 +1,7 @@
-import {practice} from './practice.mjs';
-import {fmt} from './graphs.mjs';
-import {library} from './labs.mjs';
-import {curriculum} from './curriculum.mjs';
+import {practice} from './practice.mjs?v=0.3.1';
+import {fmt} from './graphs.mjs?v=0.3.1';
+import {library} from './labs.mjs?v=0.3.1';
+import {curriculum} from './curriculum.mjs?v=0.3.1';
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
 const query=new URLSearchParams(location.search);
 const ta=query.get('lang')==='ta',labs=library(ta),modules=curriculum(ta);

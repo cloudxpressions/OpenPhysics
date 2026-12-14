@@ -1,4 +1,4 @@
-import { models, lessons } from './models.mjs';
+import { models, lessons } from './models.mjs?v=0.3.1';
 
 const labels = Object.fromEntries(`mass Mass நிறை kg
 volume Volume கனஅளவு m³
@@ -204,6 +204,7 @@ export function graphs(chapters,ta=false) {
     const params=[param(a,'x',ta),param(b,'b',ta)];
     if(id==='debroglie')params[0].min=.1;
     const title=ta?tamil:en;
+    if(id==='critical')params[1].label=ta?'b · குறைந்த விலகல் எண்':'b · Lower index';
     const x=params[0].value, k=params[1].value;
     const trial=+(x+params[0].step*(params[0].discrete?1:10)).toFixed(4);
     const formula=rule.replaceAll('sqrt','√').replaceAll('cbrt','∛').replaceAll('log(','ln(').replace(/\*\*2(?![.\d])/g,'²').replace(/\*\*3(?![.\d])/g,'³').replace(/\*\*4(?![.\d])/g,'⁴').replaceAll('**','^').replaceAll('*',' × ').replaceAll('pi','π');

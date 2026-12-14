@@ -1,5 +1,5 @@
-import {graphs} from './graphs.mjs';
-import {curriculum} from './curriculum.mjs';
+import {graphs} from './graphs.mjs?v=0.3.1';
+import {curriculum} from './curriculum.mjs?v=0.3.1';
 import {translate} from './ta.mjs';
 import {extraLabs} from './labs-extra.mjs';
 import {refraction, projectile, pendulum, deg} from './physics.mjs';

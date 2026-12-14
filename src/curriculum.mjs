@@ -1,4 +1,4 @@
-import {models,lessons} from './models.mjs';
+import {models,lessons} from './models.mjs?v=0.3.1';
 // A curriculum-oriented catalog, independent of examination board.
 const outline = [
  {title:'01 · Mathematical tools',chapters:[['Units, dimensions & measurement'],['Vectors and scalars','vectors'],['Graphs and calculus']]},

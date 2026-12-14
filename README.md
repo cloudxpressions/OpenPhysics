@@ -8,7 +8,7 @@ An open-source, browser-based physics laboratory and embeddable JavaScript simul
 
 [Chapter tracker](docs/PROGRESS.md) · [English](https://cloudxpressions.github.io/OpenPhysics/?lab=orbit) · [தமிழ்](https://cloudxpressions.github.io/OpenPhysics/?lab=orbit&lang=ta)
 
-Each graph uses x as the horizontal variable and b as a second control. Units appear at each input. The dashed curve keeps the starting b for comparison. Integer domains use dots. The y axis rescales, so compare numerical readings when changing parameters. Graphs represent mathematical models, not additional animations.
+Every chapter includes an original reasoning challenge with a worked solution. Use Graph values for a numerical table including the current point. Each graph uses x as the horizontal variable and b as a second control. Units appear at each input. The dashed curve keeps the starting b for comparison. Integer domains use dots. The y axis rescales, so compare numerical readings when changing parameters. Graphs represent mathematical models, not additional animations.
 
 ### Illustrated labs
 

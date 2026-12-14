@@ -46,7 +46,7 @@ viscosity Viscosity பாகுநிலை Pa·s
 tempChange Temperature-rise வெப்பநிலை-உயர்வு K
 capacity Heat-capacity வெப்ப-ஏற்புத்திறன் J/K
 latent Specific-latent-heat தன்மறைவெப்பம் kJ/kg
-alpha Expansion-coefficient விரிவுக்குணகம் µK⁻¹
+alpha Expansion-coefficient விரிவுக்குணகம் 10⁻⁶/K
 tau Time-constant கால-மாறிலி s
 kelvin Temperature வெப்பநிலை K
 thermal Thermal-resistance வெப்பத்தடை K/W
@@ -160,7 +160,7 @@ function graph(c,w,h,p,lab) {
   const curve=b=>xs.map(x=>lab.solve(x,b));
   const now=curve(p.b),base=curve(control.value);
   const y=lab.solve(p.x,p.b);
-  const lo=Math.min(0,...now,...base,y),hi=Math.max(0,...now,...base,y);
+  const lo=Math.min(0,...now,...base,y),hi=Math.max(0,...now,...base,y) || (lo===0?1:0);
   const left=Math.min(83,w*.26),right=w-18,top=53,bottom=h-48;
   const X=x=>left+(right-left)*(x-min)/(max-min);
   const Y=v=>bottom-(v-lo)*(bottom-top)/(hi-lo||1);
@@ -206,12 +206,12 @@ export function graphs(chapters,ta=false) {
     const title=ta?tamil:en;
     const x=params[0].value, k=params[1].value;
     const trial=+(x+params[0].step*(params[0].discrete?1:10)).toFixed(4);
-    const formula=rule.replaceAll('**','^').replaceAll('*',' × ').replaceAll('pi','π');
+    const formula=rule.replaceAll('sqrt','√').replaceAll('cbrt','∛').replaceAll('log(','ln(').replace(/\*\*2(?![.\d])/g,'²').replace(/\*\*3(?![.\d])/g,'³').replace(/\*\*4(?![.\d])/g,'⁴').replaceAll('**','^').replaceAll('*',' × ').replaceAll('pi','π');
     const sub=formula.replace(/\bx\b/g,'('+x+')').replace(/\bb\b/g,'('+k+')');
-    const result=(x,b)=>fmt(solve(x,b))+' '+(unit==='1'?'':unit);
+    const result=(x,b)=>id==='photo'&&x<b?(ta?'உமிழ்வு இல்லை':'No emission'):fmt(solve(x,b))+' '+(unit==='1'?'':unit);
     const lab={
       chapter,id,params,unit,solve,title,category:chapters[chapter][0],graph:true,
-      description:ta?'வெள்ளைப் புள்ளியை நகர்த்த x ஐ மாற்றுக. b ஐ மாற்றி தொடக்க வளைவுடன் ஒப்பிடுக.':'Move x to trace the white point. Change b to compare with the original curve in amber.',
+      description:(id==='photo'?(ta?'படத்தில் தடைக்குக் கீழே சுழி என்பது உமிழ்வு இல்லை என்பதைக் குறிக்கும். ':'Below threshold the zero line means no electrons are emitted. '):'')+(ta?'வெள்ளைப் புள்ளியை நகர்த்த x ஐ மாற்றுக. b ஐ மாற்றி தொடக்க வளைவுடன் ஒப்பிடுக.':'Move x to trace the white point. Change b to compare with the original curve in amber.'),
       equation:'y = '+formula,
       notes:lessons[chapter][ta?2:1],
       example:'x = '+x+', b = '+k+' → y = '+sub+' ≈ '+result(x,k),

@@ -11,10 +11,10 @@ function line(c,x1,y1,x2,y2,color='#7890aa',width=1,dash=[]) {
 function label(c,s,x,y,color='#b7c8da') {c.save();c.fillStyle=color;c.font='12px system-ui';c.fillText(s,x,y);c.restore();}
 function dot(c,x,y,r,color='#5eead4') {c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
 function grid(c,w,h) {for(let x=0;x<w;x+=32)line(c,x,0,x,h,'#17273a');for(let y=0;y<h;y+=32)line(c,0,y,w,y,'#17273a');}
-function wavefronts(c,w,h,x,y,angle,index,t,upper,reflected=false) {
+function wavefronts(c,w,h,x,y,angle,index,t,wavelength,upper,reflected=false) {
   // Wave normals follow propagation; parallel phase planes meet at the boundary.
-  const dx=Math.sin(angle),dy=(reflected?-1:1)*Math.cos(angle), spacing=48/index;
-  const phase=((t*42)%48)/index;
+  const dx=Math.sin(angle),dy=(reflected?-1:1)*Math.cos(angle), period=48*wavelength/550, spacing=period/index;
+  const phase=((t*42)%period)/index;
   c.save();c.beginPath();c.rect(0,upper?0:y,w,upper?y:h-y);c.clip();
   for(let k=-Math.ceil((w+h)/spacing);k<=Math.ceil((w+h)/spacing);k++){
     const d=k*spacing+phase,cx=x+dx*d,cy=y+dy*d;
@@ -25,18 +25,18 @@ const illustrated=[
  {id:'refraction',category:'OPTICS / 01',title:'Refraction & wavefronts',description:'Explore why light bends at a boundary and how wavefront spacing changes with refractive index.',
   params:[param('i','Incidence angle',0,85,1,40,'°'),param('n1','Medium 1 index',1,2.5,.05,1),param('n2','Medium 2 index',1,2.5,.05,1.5),param('lambda','Vacuum wavelength',400,700,10,550,'nm')],
   equation:'n₁ sin i = n₂ sin r · λ = λ₀/n',
-  notes:'Angles are measured from the normal, not the interface. Wavefronts are equal-phase surfaces perpendicular to the ray. Their speed and wavelength change at the boundary, while frequency stays constant. The drawing uses illustrative spacing; the readings give physical wavelengths. Only the transmitted ray (or totally reflected ray) is drawn, not partial reflection.',
+  notes:'Angles are measured from the normal, not the interface. Wavefronts are equal-phase surfaces perpendicular to the ray. Their speed and wavelength change at the boundary, while frequency stays constant. Wavefront spacing is proportional to the wavelength; the readings give physical wavelengths. Only the transmitted ray (or totally reflected ray) is drawn, not partial reflection.',
   readings:p=>{const m=refraction(p.n1,p.n2,p.i,p.lambda*1e-9);return [['Refraction angle',m.tir?'TIR':f(deg(m.r),1)+'°'],['Critical angle',m.critical===null?'—':f(deg(m.critical),1)+'°'],['λ in medium 1',f(m.wavelength1*1e9,1)+' nm'],['λ in medium 2',m.tir?'No propagating ray':f(m.wavelength2*1e9,1)+' nm']];},
   draw(c,w,h,p,t){const m=refraction(p.n1,p.n2,p.i,p.lambda*1e-9),x=w*.5,y=h*.5,L=w+h;
     c.fillStyle='#10243a';c.fillRect(0,0,w,y);c.fillStyle='#123330';c.fillRect(0,y,w,h-y);
-    wavefronts(c,w,h,x,y,m.i,p.n1,t,true);if(m.tir)wavefronts(c,w,h,x,y,m.i,p.n1,t,true,true);else wavefronts(c,w,h,x,y,m.r,p.n2,t,false);
+    wavefronts(c,w,h,x,y,m.i,p.n1,t,p.lambda,true);if(m.tir)wavefronts(c,w,h,x,y,m.i,p.n1,t,p.lambda,true,true);else wavefronts(c,w,h,x,y,m.r,p.n2,t,p.lambda,false);
     line(c,0,y,w,y,'#c4d7e7',2);line(c,x,15,x,h-15,'#9baec4',1,[5,5]);
     line(c,x-Math.sin(m.i)*L,y-Math.cos(m.i)*L,x,y,'#ffe48c',3);
     const a=m.tir?m.i:m.r;line(c,x,y,x+Math.sin(a)*L,y+(m.tir?-1:1)*Math.cos(a)*L,m.tir?'#ffab75':'#ffe48c',3);dot(c,x,y,4,'#fff');
     c.strokeStyle='#f5e4a5';c.lineWidth=1.5;c.beginPath();c.arc(x,y,34,-Math.PI/2-m.i,-Math.PI/2);c.stroke();
     c.beginPath();c.arc(x,y,43,m.tir?-Math.PI/2:Math.PI/2-a,m.tir?-Math.PI/2+a:Math.PI/2);c.stroke();
     label(c,'i = '+p.i+'°',x-88,y-44,'#ffe48c');label(c,m.tir?'TIR':'r = '+f(deg(m.r),1)+'°',x+14,m.tir?y-49:y+64,'#ffe48c');
-    label(c,'n₁ = '+f(p.n1),12,y-12);label(c,'n₂ = '+f(p.n2),12,h-13);label(c,'Normal',x+7,29);
+    label(c,'n₁ = '+f(p.n1),12,y-12);label(c,'n₂ = '+f(p.n2),12,h-13);label(c,p.ta?'செங்குத்து':'Normal',x+7,29);
   }},
  {id:'projectile',category:'MECHANICS / 01',title:'Projectile motion',description:'Launch an object and observe how horizontal and vertical motion combine into a parabola.',
   params:[param('speed','Launch speed',5,50,1,20,'m/s'),param('angle','Launch angle',10,85,1,45,'°'),param('g','Gravity',1,20,.1,9.8,'m/s²')],

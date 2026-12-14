@@ -1,3 +1,5 @@
+import {practice} from './practice.mjs';
+import {fmt} from './graphs.mjs';
 import {library} from './labs.mjs';
 import {curriculum} from './curriculum.mjs';
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
@@ -12,8 +14,8 @@ if(ta){
   '.intro p:last-child':'மாறிகளை மாற்றி விளைவுகளைக் காண்க.','nav h2':'பாடங்கள்',
   '.nav-note':'34 பாடங்கள் · 13 காட்சிகள் · 204 வரைபடங்கள்','.live':'ஆய்வகம்','.jump':'பாடங்கள் ↓',
   '.stage-tag':'விளக்கப்படம்','#reset':'மீட்டமை','.explain h3':'இயற்பியல் விதி',
-  '.explain h3:last-of-type':'முயன்று பாருங்கள்','.controls h2':'மாறிகள்','.controls>p':'மதிப்புகளை மாற்றுக.',
-  '#copy':'இணைப்பை நகலெடு','#solution summary':'விடை காண்க','#next':'அடுத்த ஆய்வு →',
+  '.explain>h3:last-of-type':'முயன்று பாருங்கள்','.controls h2':'மாறிகள்','.controls>p':'மதிப்புகளை மாற்றுக.',
+  '#copy':'இணைப்பை நகலெடு','#solution summary':'விடை காண்க','#worked summary':'படிப்படியான தீர்வு','#samples summary':'வரைபட மதிப்புகள்','#next':'அடுத்த ஆய்வு →',
   'footer':'OpenPhysics · Cloud Xpressions திறந்த மூலத் திட்டம்'
  }))document.querySelector(selector).textContent=value;
  $('language').lang='en';$('search').placeholder='ஆய்வைத் தேடுக';
@@ -29,6 +31,14 @@ for(const module of modules){const group=document.createElement('details'),headi
 function select(id,updateURL=false){
  dispose();dispose=()=>{};$('view3').replaceChildren();
  lab=labs.find(l=>l.id===id)||labs[0];values=Object.fromEntries(lab.params.map(p=>[p.id,p.value]));time=0;lastRead=-Infinity;dirty=true;
+ values.ta=ta;
+ const [tier,en,tm,steps,why,reason]=practice[lab.chapter];
+ $('level').textContent=tier+t(' · Chapter challenge',' · பாடப் பயிற்சி');
+ $('question').textContent=ta?tm:en;
+ $('steps').textContent=steps;
+ $('why').textContent=ta?reason:why;
+ $('worked').open=false;
+ $('samples').open=false;$('samples').hidden=!lab.graph;
  const alt=link();alt.searchParams.set('lang',ta?'en':'ta');$('language').href=alt;
  document.title=lab.title+' · OpenPhysics';
  $('play').hidden=!!lab.graph;$('status').hidden=!!lab.graph;
@@ -55,7 +65,7 @@ function select(id,updateURL=false){
  const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label'),caption=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');
  input.type='range';input.id='param-'+p.id;input.min=p.min;input.max=p.max;input.step=p.step;input.value=p.value;
  label.htmlFor=input.id;caption.textContent=p.label;out.htmlFor=input.id;out.textContent=p.value+' '+p.unit;label.append(caption,out);wrap.append(label,input);$('parameters').append(wrap);
- input.addEventListener('input',()=>{values[p.id]=Number(input.value);out.textContent=input.value+' '+p.unit;time=0;dirty=true;lastRead=-Infinity;});
+ input.addEventListener('input',()=>{values[p.id]=Number(input.value);if($('samples').open)fillSamples();out.textContent=input.value+' '+p.unit;time=0;dirty=true;lastRead=-Infinity;});
  }
  if(updateURL){
    history.replaceState(null,'',link());
@@ -64,6 +74,25 @@ function select(id,updateURL=false){
  }
  updateReadings();updatePlay();
 }
+function fillSamples(){
+ if(!lab.graph)return;
+ const [a,b]=lab.params;
+ const table=$('samples').querySelector('table');
+ table.tHead.replaceChildren();table.tBodies[0].replaceChildren();
+ const header=table.tHead.insertRow();
+ for(const name of ['x ('+(a.unit||'1')+')','y ('+lab.unit+')','y (b = '+b.value+')']){
+   const th=document.createElement('th');th.scope='col';th.textContent=name;header.append(th);
+ }
+ const n=Math.round((a.max-a.min)/a.step);
+ const points=new Set([values.x]);
+ for(let i=0;i<=10;i++)points.add(+(a.min+Math.round(n*i/10)*a.step).toFixed(5));
+ for(const x of [...points].sort((a,b)=>a-b)){
+   const row=table.tBodies[0].insertRow();
+   if(x===values.x)row.style.color='var(--accent)';
+   for(const v of [x,lab.solve(x,values.b),lab.solve(x,b.value)])row.insertCell().textContent=fmt(v);
+ }
+}
+$('samples').ontoggle=()=>{if($('samples').open)fillSamples();};
 function updatePlay(){$('play').textContent=running?t('Pause','நிறுத்து'):t('Play','இயக்கு');$('status').textContent=running?t('Simulation running','இயங்குகிறது'):t('Simulation paused','நிறுத்தப்பட்டது');}
 function updateReadings(){const el=$('readings'),items=lab.readings(values,time);if(el.children.length!==items.length){el.replaceChildren();for(const [name] of items){const box=document.createElement('div');box.className='reading';const small=document.createElement('small'),strong=document.createElement('strong');small.textContent=name;box.append(small,strong);el.append(box);}}
  for(let i=0;i<items.length;i++){el.children[i].firstChild.textContent=items[i][0];el.children[i].lastChild.textContent=items[i][1];}}

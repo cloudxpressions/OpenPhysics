@@ -251,3 +251,23 @@ test('independent physical identities and convergence',()=>{
   }
   assert.ok(Math.abs(f.heun(10,2)-Math.exp(-2))<Math.abs(f.euler(10,2)-Math.exp(-2)));
 });
+import {practice} from '../src/practice.mjs';
+test('all chapters have a bilingual challenge with worked reasoning',()=>{
+  assert.equal(practice.length,34);
+  for(const row of practice){
+    assert.equal(row.length,6);
+    assert.ok(row.every(s=>s.length>0));
+    for(const i of [2,5])assert.match(row[i],/[\u0b80-\u0bff]/);
+  }
+  for(const lab of labs)assert.ok(practice[lab.chapter]);
+});
+test('refraction wavefront spacing follows wavelength',()=>{
+ const l=labs.find(l=>l.id==='refraction');
+ function count(lambda){
+   let lines=0;
+   const ctx=new Proxy({}, {get:(_,k)=>()=>{if(k==='lineTo')lines++;}});
+   l.draw(ctx,420,320,{lambda,i:30,n1:1,n2:1.5},0);
+   return lines;
+ }
+ assert.ok(count(400)>count(700));
+});

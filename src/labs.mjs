@@ -1,3 +1,6 @@
+import {graphs} from './graphs.mjs';
+import {curriculum} from './curriculum.mjs';
+import {translate} from './ta.mjs';
 import {extraLabs} from './labs-extra.mjs';
 import {refraction, projectile, pendulum, deg} from './physics.mjs';
 const f=(n,d=2)=>n.toFixed(d);
@@ -18,7 +21,7 @@ function wavefronts(c,w,h,x,y,angle,index,t,upper,reflected=false) {
     line(c,cx-dy*(w+h),cy+dx*(w+h),cx+dy*(w+h),cy-dx*(w+h),reflected?'#f9a86d80':'#5eead455');
   }c.restore();
 }
-export const labs=[
+const illustrated=[
  {id:'refraction',category:'OPTICS / 01',title:'Refraction & wavefronts',description:'Explore why light bends at a boundary and how wavefront spacing changes with refractive index.',
   params:[param('i','Incidence angle',0,85,1,40,'°'),param('n1','Medium 1 index',1,2.5,.05,1),param('n2','Medium 2 index',1,2.5,.05,1.5),param('lambda','Vacuum wavelength',400,700,10,550,'nm')],
   equation:'n₁ sin i = n₂ sin r · λ = λ₀/n',
@@ -56,3 +59,12 @@ export const labs=[
   }}
  ,...extraLabs
 ];
+
+export function library(ta=false) {
+  const chapters=curriculum(ta).flatMap(m=>m.chapters);
+  return [...illustrated.map(l=>{
+    const chapter=chapters.findIndex(row=>row.includes(l.id));
+    return { ...l,chapter,...(ta?translate(l,chapters[chapter][0]):{}) };
+  }),...graphs(chapters,ta)];
+}
+export const labs=library();

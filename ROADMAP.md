@@ -1,5 +1,7 @@
 # Roadmap
 
+[Chapter tracker](docs/PROGRESS.md) · 204 interactive graphs, 13 illustrated labs and an optional Three.js helix view.
+
 ## v0.1 — Foundation
 - [x] Responsive experiment shell
 - [x] Refraction, projectile and pendulum labs
@@ -14,7 +16,7 @@
 - [ ] Prisms and interference
 - [x] Newton's second law, friction, collisions, energy and circular motion
 - [ ] Live graphs and numerical data export
-- [ ] English/Tamil lesson content
+- [ ] Complete bilingual editorial review and translate legacy canvas annotations
 
 ## v0.3 — Developer ecosystem
 - [ ] Typed public simulation interface

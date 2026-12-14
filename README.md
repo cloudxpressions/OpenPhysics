@@ -4,7 +4,13 @@
 
 An open-source, browser-based physics laboratory and embeddable JavaScript simulation library for teachers, students and developers.
 
-## Experiments (13 interactive labs)
+## 34 chapters · 204 graph experiments and 13 illustrated labs
+
+[Chapter tracker](docs/PROGRESS.md) · [English](https://cloudxpressions.github.io/OpenPhysics/?lab=orbit) · [தமிழ்](https://cloudxpressions.github.io/OpenPhysics/?lab=orbit&lang=ta)
+
+Each graph uses x as the horizontal variable and b as a second control. Units appear at each input. The dashed curve keeps the starting b for comparison. Integer domains use dots. The y axis rescales, so compare numerical readings when changing parameters. Graphs represent mathematical models, not additional animations.
+
+### Illustrated labs
 
 | Experiment | Concepts |
 | --- | --- |
@@ -24,7 +30,7 @@ An open-source, browser-based physics laboratory and embeddable JavaScript simul
 
 ## Curriculum and public demo
 
-Nine learning modules span mathematical tools through advanced physics. The chapter catalog distinguishes available experiments from planned chapters. See [GitHub Pages publishing instructions](docs/PUBLISHING.md).
+Nine learning modules span mathematical tools through advanced physics. The chapter catalog covers school physics through undergraduate introductions. See [GitHub Pages publishing instructions](docs/PUBLISHING.md).
 
 ## Run locally
 
@@ -59,7 +65,11 @@ Available IDs are listed in `src/curriculum.mjs`; see the [live lab](https://clo
 - `src/app.mjs`: experiment selection, lifecycle, controls and animation
 - `tests/`: numerical regression tests using Node's built-in test runner
 
-The initial version uses dependency-free ES modules and Canvas 2D. Three.js-based 3D views, TypeScript declarations and a packaged SDK are roadmap items, not current features.
+- `src/models.mjs` and `src/graphs.mjs`: bilingual chapter notes, analytic models, units and graph rendering
+- `src/helix.mjs`: optional Three.js view loaded on demand from jsDelivr (requires network and WebGL). Try `?lab=helix&lang=ta&embed=1`.
+- `docs/preview.html`: phone-width frames for visual checks
+
+Run `npm test` before adding a model. Include a numeric reference, limits and units. Keep discrete inputs integral and add an independent identity when possible.
 
 ## Scientific scope
 

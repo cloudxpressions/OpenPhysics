@@ -9,18 +9,18 @@
 <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">∿</span> OpenPhysics</a><span class="version">LAB / 0.2</span><a class="source" href="https://github.com/cloudxpressions/OpenPhysics">GitHub ↗</a></header>
+<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">∿</span> OpenPhysics</a><span class="version">LAB / 0.3</span><a class="source" href="https://github.com/cloudxpressions/OpenPhysics">GitHub ↗</a><a id="language" lang="ta">தமிழ்</a></header>
 <main>
-<section class="intro"><p class="eyebrow">OPEN SCIENCE · INTERACTIVE LEARNING</p><h1>Physics, in motion.</h1><p>Change a variable. Observe the result. Discover the law.</p></section>
+<a href="#search" class="jump">Browse chapters ↓</a><section class="intro"><p class="eyebrow">OPEN SCIENCE · INTERACTIVE LEARNING</p><h1>Physics, in motion.</h1><p>Change a variable. Observe the result. Discover the law.</p></section>
 <div class="workspace">
-<nav aria-label="Experiments"><h2>Chapter library</h2><div id="catalog"></div><p class="nav-note">Planned chapters are listed for the curriculum roadmap; available labs are selectable.</p></nav>
+<nav aria-label="Experiments"><h2>Chapter library</h2><input type="search" id="search" placeholder="Find a lab" aria-label="Find a lab"><div id="catalog"></div><p class="nav-note">34 chapters · 13 illustrated labs · 204 graph experiments</p></nav>
 <section class="lab" aria-labelledby="lab-title">
 <div class="lab-head"><div><p class="eyebrow" id="category"></p><h2 id="lab-title"></h2></div><span class="live">VIRTUAL LAB</span></div>
 <p id="description"></p>
 <div class="stage"><canvas id="scene" role="img" aria-label="Physics experiment diagram"></canvas><div class="stage-tag">SCHEMATIC VIEW</div></div>
-<div class="toolbar"><button id="play" type="button">Pause</button><button id="reset" type="button">Reset</button><span id="status"></span></div>
+<div id="view3"></div><div class="toolbar"><button id="play" type="button">Pause</button><button id="reset" type="button">Reset</button><span id="status"></span></div>
 <div id="readings" class="readings" aria-label="Measured values"></div>
-<div class="explain"><h3>The physics</h3><p id="equation" class="equation"></p><p id="notes"></p><h3>Try it yourself</h3><p id="activity"></p></div>
+<div class="explain"><h3>The physics</h3><p id="equation" class="equation"></p><p id="notes"></p><p id="example"></p><h3>Try it yourself</h3><p id="activity"></p><details id="solution"><summary>Check answer</summary><p id="answer"></p></details><button id="next">Next experiment →</button></div>
 </section>
 <aside class="controls"><h2>Parameters</h2><p>Adjust the experiment.</p><div id="parameters"></div><button id="copy" type="button">Copy experiment link</button><p id="copy-status" role="status"></p></aside>
 </div>

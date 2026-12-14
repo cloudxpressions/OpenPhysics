@@ -1,5 +1,6 @@
+import {models,lessons} from './models.mjs';
 // A curriculum-oriented catalog, independent of examination board.
-export const modules = [
+const outline = [
  {title:'01 · Mathematical tools',chapters:[['Units, dimensions & measurement'],['Vectors and scalars','vectors'],['Graphs and calculus']]},
  {title:'02 · Mechanics',chapters:[['Motion in a straight line','kinematics'],['Motion in a plane','projectile'],['Laws of motion','newton-friction','circular-motion'],['Work, energy and power','energy-fall'],['Centre of mass and collisions','collisions'],['Rotational motion'],['Gravitation']]},
  {title:'03 · Matter and thermal physics',chapters:[['Mechanical properties of solids'],['Mechanical properties of fluids'],['Thermal properties of matter'],['Thermodynamics'],['Kinetic theory']]},
@@ -10,3 +11,16 @@ export const modules = [
  {title:'08 · Modern physics',chapters:[['Dual nature of radiation and matter'],['Atoms'],['Nuclei'],['Semiconductor electronics']]},
  {title:'09 · Beyond school physics',chapters:[['Special relativity'],['Quantum mechanics'],['Computational physics']]}
 ];
+
+const tamilTitles = ['கணிதக் கருவிகள்','இயக்கவியல்','பொருளும் வெப்பமும்','அலைவுகளும் அலைகளும்','மின்னியல்','காந்தமும் தூண்டலும்','ஒளியியல்','நவீன இயற்பியல்','மேம்பட்ட இயற்பியல்'];
+export function curriculum(ta=false) {
+  let i=0;
+  return outline.map(({title,chapters},m)=>({
+    title:ta?'0'+(m+1)+' · '+tamilTitles[m]:title,
+    chapters:chapters.map(([label,...ids])=>{
+      const ch=i++;
+      return [ta?lessons[ch][0]:label,...ids,...models.filter(row=>row[0]===ch).map(row=>row[1])];
+    })
+  }));
+}
+export const modules=curriculum();

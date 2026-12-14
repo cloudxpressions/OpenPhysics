@@ -1,6 +1,10 @@
 # OpenPhysics
 
-**See the laws of nature in motion.**
+**Run a physics experiment in your browser.**
+
+[3D pendulum](https://cloudxpressions.github.io/OpenPhysics/) · [Metre bridge](https://cloudxpressions.github.io/OpenPhysics/?practical=1) · [Tangent galvanometer](https://cloudxpressions.github.io/OpenPhysics/?practical=2) · [Potentiometer](https://cloudxpressions.github.io/OpenPhysics/?practical=3)
+
+See the [practical plan and limitations](docs/PRACTICALS.md). These four benches use Three.js on demand from jsDelivr and browser-local observation books. The numerical models and regression tests run without network access.
 
 An open-source, browser-based physics laboratory and embeddable JavaScript simulation library for teachers, students and developers.
 
@@ -66,7 +70,7 @@ Available IDs are listed in `src/curriculum.mjs`; see the [live lab](https://clo
 - `tests/`: numerical regression tests using Node's built-in test runner
 
 - `src/models.mjs` and `src/graphs.mjs`: bilingual chapter notes, analytic models, units and graph rendering
-- `src/helix.mjs`: optional Three.js view loaded on demand from jsDelivr (requires network and WebGL). Try `?lab=helix&lang=ta&embed=1`.
+- `src/helix.mjs`: optional Three.js helix view loaded on demand from jsDelivr (requires network and WebGL). Try `?lab=helix&lang=ta&embed=1`.
 - `docs/preview.html`: phone-width frames for visual checks
 
 Run `npm test` before adding a model. Include a numeric reference, limits and units. Keep discrete inputs integral and add an independent identity when possible.

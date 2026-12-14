@@ -5,11 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Explore physics through interactive, open-source virtual experiments.">
 <title>OpenPhysics — The interactive physics lab</title>
-<link rel="stylesheet" href="./styles.css?v=0.3.1">
-<script type="module" src="./src/app.mjs?v=0.3.1"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const concepts=q.has('lab')&&(q.get('lab')!=='pendulum'||q.get('view')==='concept');
+const style=document.createElement('link');
+style.rel='stylesheet';style.href=concepts?'./styles.css?v=0.3.1':'./practicals/lab.css?v=1';
+document.head.append(style);
+if(!concepts)document.documentElement.classList.add('loading');
+</script>
+<style>.loading body{visibility:hidden}</style>
+<script type="module">
+try{
+ if(concepts)await import('./src/app.mjs?v=0.3.1');
+ else if(['1','2','3'].includes(q.get('practical')))await import('./practicals/app.mjs?v=1');
+ else await import('./practicals/pendulum.mjs?v=1');
+}finally{document.documentElement.classList.remove('loading');}
+</script>
 </head>
 <body>
-<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">∿</span> OpenPhysics</a><span class="version">LAB / 0.3</span><a class="source" href="https://github.com/cloudxpressions/OpenPhysics">GitHub ↗</a><a id="language" lang="ta">தமிழ்</a></header>
+<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">∿</span> OpenPhysics</a><span class="version"><a href="./?practical=pendulum">3D LABS ↗</a></span><a class="source" href="https://github.com/cloudxpressions/OpenPhysics">GitHub ↗</a><a id="language" lang="ta">தமிழ்</a></header>
 <main>
 <a href="#search" class="jump">Browse chapters ↓</a><section class="intro"><p class="eyebrow">OPEN SCIENCE · INTERACTIVE LEARNING</p><h1>Physics, in motion.</h1><p>Change a variable. Observe the result. Discover the law.</p></section>
 <div class="workspace">

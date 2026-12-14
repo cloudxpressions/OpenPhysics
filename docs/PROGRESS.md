@@ -1,5 +1,7 @@
 # Chapter progress
 
+[Hands-on laboratory progress](PRACTICALS.md) tracks apparatus separately from the graphs below. The 3D pendulum, metre bridge, tangent galvanometer and potentiometer are available.
+
 34 chapters across nine modules. Each row links to live graph experiments and lists the separate illustrated labs. Every chapter has an English and Tamil principle, a worked substitution and a self-check for each graph. Each chapter also has one bilingual reasoning challenge with a worked solution. NEET, JEE Main, JEE Advanced and UG indicate intended difficulty, not past-paper provenance. The original illustrated animations retain some English canvas annotations.
 
 These are first-pass lessons. Numerical regression checks cover model outputs, finite ranges and selected physical identities. Independent subject review, full derivations for each law, graded NEET / JEE sets and native-language review remain open throughout. A 3D view of an existing model counts only once.

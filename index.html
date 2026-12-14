@@ -17,8 +17,8 @@ if(!concepts)document.documentElement.classList.add('loading');
 <script type="module">
 try{
  if(concepts)await import('./src/app.mjs?v=0.3.1');
- else if(['1','2','3'].includes(q.get('practical')))await import('./practicals/app.mjs?v=1');
- else await import('./practicals/pendulum.mjs?v=1');
+ else if(['1','2','3'].includes(q.get('practical')))await import('./practicals/app.mjs?v=2');
+ else await import('./practicals/pendulum.mjs?v=2');
 }finally{document.documentElement.classList.remove('loading');}
 </script>
 </head>

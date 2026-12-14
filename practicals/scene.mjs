@@ -76,12 +76,17 @@ export function mount(host,id,s,act){
    box(0,-.025,.34,.029,.035,.65,red,j);
    const socket=terminal(.73,-.28);
    wire(ebony,[.72,.75,-.68],socket);
-   let lead;
+   let lead,selector;
    const left=group(-2.8,.08,.72),right=group(2.8,.08,.72);
    for(const [g,name] of [[left,id===1?'R':'CELL 1'],[right,id===1?'X':'CELL 2']]){
      box(0,.11,0,3.75,.25,1,0x302821,g);
      link([-.9,.44,0],[.9,.44,0],.24,id===1?0xcd7041:0x2f7775,g);
-     for(let k=-8;k<=8;k++){
+     if(id===3){
+       link([-.9,.44,0],[-.3,.44,0],.252,g===left?0xecaf40:0xcc6138,g);
+       link([-.98,.44,0],[-.9,.44,0],.14,steel,g);
+       link([.88,.44,0],[.96,.44,0],.25,steel,g);
+       label(0,.7,0,1.24,.33,g===left?'Leclanché':'Daniell',g);
+     }else for(let k=-8;k<=8;k++){
        const ring=mesh(new T.TorusGeometry(.248,.024,6,24),gold,k*.1,.44,0,g);ring.rotation.y=pi/2;
      }
      label(-1.39,.25,0,.85,.53,name,g);
@@ -92,8 +97,16 @@ export function mount(host,id,s,act){
      link([-.95,.22,.72],[.95,.22,.72],.09,gold);
      wire(red,[0,.23,.72],[-.4,.48,.42],[-.65,.66,-.64]);
    }else{
-     wire(red,[-4.64,.22,.72],[-5.42,.36,.5],A);
-     wire(red,[4.64,.22,.72],[4.45,.48,1.28],[-4,.5,1.28],A);
+     right.rotation.y=pi;
+     right.children.at(-1).rotation.z=pi;
+     right.children.at(-2).rotation.z=pi;
+     wire(red,[-3.78,.44,.72],[-4.72,.4,.16],[-5.42,.36,.5],A);
+     box(0,.12,.65,1.23,.24,.91,ebony);selector=group(0,.4,.65);selector.userData.action='swap';link([0,0,0],[.49,0,0],.083,gold,selector);
+     disk(0,.31,.65,.19,.16,steel);
+     wire(ebony,[-1.86,.44,.72],[-1.26,.57,.48],[-.47,.3,.65]);
+     wire(ebony,[1.86,.44,.72],[1.25,.57,.48],[.47,.3,.65]);
+     wire(ebony,[0,.26,.65],[-.49,.52,.13],[-.65,.66,-.64]);
+     wire(red,[3.78,.44,.72],[4.45,.48,1.28],[-4,.5,1.28],A);
    }
    wire(ebony,B,[6.5,.4,1.27],[5.19,1.58,.24]);
    wire(red,A,[-6.65,.33,.1],[-6.58,.51,-1.52],[-6.16,.27,-1.55]);
@@ -104,6 +117,7 @@ export function mount(host,id,s,act){
      if(lead){bench.remove(lead);lead.geometry.dispose();lead.material.dispose();}
      lead=wire(ebony,socket,[.28,1.75,.45],[j.position.x*.78,1.94,1.22],[j.position.x,1.4,1.87]);
      if(id===3){
+       selector.rotation.y=s.swap?0:pi;
        left.children[0].material.color.set(s.swap?ebony:teal);right.children[0].material.color.set(s.swap?teal:ebony);
      }
    };
@@ -113,6 +127,8 @@ export function mount(host,id,s,act){
    for(let i=-5;i<=5;i++){
      const ring=mesh(new T.TorusGeometry(2.22,i===0?.11:.065,10,96),i===0?gold:material(copper,.42),0,0,i*.08,coil);
    }
+   disk(0,1.3,.1,.28,1.7,steel);
+   disk(0,.62,.1,.51,.34,ebony);disk(0,2.04,.1,.5,.17,gold);
    disk(0,2.27,.1,1.65,.3,ebony);disk(0,2.45,.1,1.62,.09,gold);
    decal(0,2.51,.1,3.1,3.1,art(760,760,c=>{
      c.translate(380,380);c.fillStyle='#fff0ca';c.beginPath();c.arc(0,0,379,0,2*pi);c.fill();
@@ -147,7 +163,7 @@ export function mount(host,id,s,act){
    const hit=ray(e);let node=picker.intersectObjects(bench.children,true)[0]?.object;
    while(node&&!node.userData.action)node=node.parent;
    const kind=node?.userData.action;
-   if(kind==='power'||kind==='setting'){act(kind);return;}
+   if(kind==='power'||kind==='setting'||kind==='swap'){act(kind);return;}
    canvas.setPointerCapture(e.pointerId);
    drag={probe:track&&(kind==='probe'||(hit&&hit.z>1.58&&hit.z<3.1&&Math.abs(hit.x)<6.25)),x:e.clientX,y:e.clientY,yaw,tilt};
    if(kind!=='probe'&&drag.probe&&hit)act('pos',hit.x/.12+50);

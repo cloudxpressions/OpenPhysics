@@ -80,12 +80,12 @@ function play(){
 }
 function change(key,value){
  if(key==='release'){play();return;}
- if(key==='hold'){p.angle=Math.round(value*180/Math.PI);reset();return;}
+ if(key==='hold'){if(value!==null)p.angle=Math.round(value*180/Math.PI);reset();return;}
  p[key]=key==='angle'?Math.max(-75,Math.min(75,Math.round(value))):Math.max(.25,Math.min(1.4,Math.round(value*100)/100));reset();
 }
 function frame(now){
  if(running){
-   const dt=Math.max(0,Math.min(.25,(now-last)/1000))*rate;last=now;
+   const dt=Math.max(0,Math.min(1,(now-last)/1000))*rate;last=now;
    advance(motion,p,dt,manual?Infinity:N);
    if(!manual&&motion.cycles>=N){
      elapsed=+motion.last.toFixed(2);watch=null;running=false;refresh();
@@ -96,7 +96,7 @@ function frame(now){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;refresh();}});
 $('run').onclick=play;$('reset').onclick=reset;
 $('timer').onclick=()=>{
- if(watch===null){watch=motion.t;elapsed=null;}else{elapsed=+(motion.t-watch).toFixed(2);watch=null;}
+ if(watch===null){watch=motion.t;elapsed=null;}else{elapsed=+(motion.t-watch).toFixed(2);watch=null;running=false;}
  refresh();
 };
 $('method').onchange=e=>{manual=!!e.target.selectedIndex;reset();};
@@ -133,7 +133,7 @@ $('csv').onclick=()=>{
  a.download='pendulum.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 book();reset();requestAnimationFrame(frame);
-import('./stand.mjs?v=1').then(({stand})=>{view=stand($('room'),p,change);draw();}).catch(()=>{
+import('./stand.mjs?v=2').then(({stand})=>{view=stand($('room'),p,change);draw();}).catch(()=>{
  $('room').textContent=t('3D requires WebGL and access to jsDelivr. Timing controls remain available.','3D க்கு WebGL மற்றும் இணையம் தேவை. நேரத்தை இன்னும் அளக்கலாம்.');
  $('caption').hidden=true;document.querySelector('.camera div').hidden=true;
 });

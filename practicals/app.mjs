@@ -50,7 +50,7 @@ ${button('save',t('Record reading','பதிவு செய்க'),'primary')
 <p>${t('The apparatus is pre-wired. Leads are schematic. Use the on-screen controls or the keyboard.','இணைப்புகள் முன்னரே அமைக்கப்பட்டுள்ளன. கம்பிகள் விளக்கத்திற்கானவை. திரை அல்லது விசைப்பலகை வழியே இயக்கலாம்.')}</p>
 <a href="${url(id===3?"pendulum":id+1)}">${t('Next practical','அடுத்த ஆய்வு')} → ${id===3?t("Simple pendulum","தனிஊசல்"):lessons[id].title[lang]}</a></section></div>
 </main>`;
-$('choose').onchange=e=>location.href=url(+e.target.value);
+$('choose').onchange=e=>location.href=url(e.target.value);
 for(const [key,label] of Object.entries({out:t('Zoom out','சிறிதாக்கு'),in:t('Zoom in','பெரிதாக்கு'),minus:t('Decrease','குறைக்க'),plus:t('Increase','அதிகரிக்க')}))$(key).setAttribute('aria-label',label);
 for(const mode of ['home','top','out','in'])$(mode).onclick=()=>view?.view(mode);
 function persist(){try{localStorage.setItem(bookKey,JSON.stringify({rows,diameters}));}catch{}}
@@ -79,9 +79,9 @@ function update(){
  $('pin').style.left=50+47*(tg?o.angle/90:o.needle)+'%';
  let tip='';
  if(tg&&!s.aligned)tip=t('Align the coil at 0° before closing the key.','சாவியை மூடும் முன் சுருளை 0° இல் வைக்கவும்.');
+ else if(done())tip=t('Saved. Switch sides or choose another setting.','பதிவானது. திசையை அல்லது மதிப்பை மாற்றுக.');
  else if(!on)tip=t('Close the key to begin measuring.','அளக்கச் சாவியை மூடவும்.');
  else if(!tg&&ends!==3)tip=ends===1?t('Test end B at 95–100 cm.','B முனையை 95–100 செ.மீ இல் சோதிக்கவும்.'):t('Test end A at 0–5 cm.','A முனையை 0–5 செ.மீ இல் சோதிக்கவும்.');
- else if(done())tip=t('Saved. Switch sides or choose another setting.','பதிவானது. திசையை அல்லது மதிப்பை மாற்றுக.');
  else if(o.ok)tip=t('Ready to record.','பதிவு செய்யலாம்.');
  else if(!tg&&!s.fine&&Math.abs(o.delta)<=.08)tip=t('Near balance. Tap Protected to use fine sensitivity.','சமநிலைக்கு அருகில். பாதுகாப்பைத் தொட்டு நுண் நிலைக்கு மாறுக.');
  else tip=o.needle>0?t('Move the jockey toward B.','தொடுகோலை B நோக்கி நகர்த்துக.'):t('Move the jockey toward A.','தொடுகோலை A நோக்கி நகர்த்துக.');
@@ -145,7 +145,7 @@ function book(){
  $('check').onclick=()=>{$('feedback').textContent=Math.abs(+$('ans').value-answer)<=.01*answer?t('Correct within 1%. ','1% வரம்பில் சரி. ')+label+' = '+answer.toPrecision(4):t('Check the units and average the paired results.','அலகுகளைச் சரிபார்த்து இணைகளின் சராசரியை எடுக்கவும்.');};
 }
 book();update();
-import('./scene.mjs?v=1').then(({mount})=>{view=mount($('room'),id,s,act);update();}).catch(()=>{
+import('./scene.mjs?v=2').then(({mount})=>{view=mount($('room'),id,s,act);update();}).catch(()=>{
  $('room').textContent=t('3D needs WebGL and access to jsDelivr. The meter and controls below still work.','3D க்கு WebGL மற்றும் இணையம் தேவை. கீழுள்ள கருவிகளைப் பயன்படுத்தலாம்.');
  $('caption').hidden=true;document.querySelector('.camera div').hidden=true;
 });

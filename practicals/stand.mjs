@@ -85,7 +85,7 @@ export function stand(host,p,change){
  label(0,.052,2.14,2.6,.42,'OPENPHYSICS');
  let yaw=.27,tilt=.14,zoom=1,lastAngle=0;
  function render(){
-  const aspect=host.clientWidth/Math.max(1,host.clientHeight),h=Math.max(4.42,4/aspect)/zoom;
+  const aspect=host.clientWidth/Math.max(1,host.clientHeight),h=Math.max(4.42,Math.max(4,Math.abs(Math.sin(p.angle*pi/180))*p.L*scale+.75)/aspect)/zoom;
   Object.assign(camera,{left:-aspect*h,right:aspect*h,top:h,bottom:-h});
   camera.position.set(18*Math.cos(tilt)*Math.sin(yaw),3.52+18*Math.sin(tilt),.5+18*Math.cos(tilt)*Math.cos(yaw));
   camera.lookAt(-.2,3.52,.5);camera.updateProjectionMatrix();renderer.render(scene,camera);
@@ -106,10 +106,18 @@ export function stand(host,p,change){
  let drag;
  canvas.onpointerdown=e=>{
    aim(e);
-   const kind=ray.intersectObject(bob,true).length?'bob':ray.intersectObject(clamp,true).length?'clamp':'view';
+   // Give small handles at least a finger-sized target on a phone.
+   const rect=canvas.getBoundingClientRect();
+   function nearHandle(obj,x,y,z){
+     const point=obj.localToWorld(new T.Vector3(x,y,z)).project(camera);
+     return Math.hypot(e.clientX-rect.left-(1+point.x)*rect.width/2,
+       e.clientY-rect.top-(1-point.y)*rect.height/2)<24;
+   }
+   const kind=nearHandle(bob,0,0,0)||ray.intersectObject(bob,true).length?'bob':
+     nearHandle(clamp,post,0,.72)||ray.intersectObject(clamp,true).length?'clamp':'view';
    drag={kind,x:e.clientX,y:e.clientY,yaw,tilt};
    canvas.setPointerCapture(e.pointerId);
-   if(kind!=='view')change('hold',lastAngle);
+   if(kind!=='view')change('hold',kind==='bob'?lastAngle:null);
  };
  canvas.onpointermove=e=>{
    if(!drag)return;

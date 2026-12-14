@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {refraction,projectile,pendulum,deg} from '../src/physics.mjs';
+const near=(a,b,e=1e-9)=>assert.ok(Math.abs(a-b)<e, a+' != '+b);
+test('Snell law air to glass',()=>{const m=refraction(1,1.5,30);near(deg(m.r),19.47122063449069);near(m.wavelength2,550e-9/1.5);assert.equal(m.tir,false);});
+test('normal incidence and equal index',()=>{near(refraction(1,1.5,0).r,0);near(deg(refraction(1.4,1.4,60).r),60);});
+test('critical angle and total internal reflection',()=>{const m=refraction(1.5,1,50);assert.equal(m.tir,true);assert.equal(m.r,null);near(deg(m.critical),41.810314895778596);const edge=refraction(1.5,1,deg(m.critical));assert.equal(edge.tir,false);near(deg(edge.r),90,1e-5);});
+test('projectile range, apex and ground',()=>{const m=projectile(20,45,10);near(m.range,40);near(m.height,10);const a=projectile(20,45,10,m.flight/2);near(a.y,10);near(a.vy,0);near(projectile(20,45,10,m.flight+1).y,0);});
+test('pendulum period, quarter cycle and amplitude',()=>{const m=pendulum(1,12,9.81);near(m.period,2*Math.PI/Math.sqrt(9.81));near(deg(m.angle),12);near(pendulum(1,12,9.81,m.period/4).angle,0);near(pendulum(1,12,9.81,m.period).angle,m.angle);});
+test('reject invalid physical inputs',()=>{assert.throws(()=>refraction(0,1,30),RangeError);assert.throws(()=>projectile(20,45,0),RangeError);assert.throws(()=>pendulum(1,40),RangeError);});

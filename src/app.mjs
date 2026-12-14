@@ -1,16 +1,17 @@
 import {labs} from './labs.mjs';
+import {modules} from './curriculum.mjs';
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
 const query=new URLSearchParams(location.search);
 if(query.get('embed')==='1')document.body.classList.add('embed');
 let lab, values={}, time=0, running=!matchMedia('(prefers-reduced-motion: reduce)').matches, last=0, lastRead=-Infinity, dirty=true;
 const catalog=$('catalog');
 function link(){const url=new URL(location.href);url.searchParams.set('lab',lab.id);return url;}
-for(const item of labs){const b=document.createElement('button');b.type='button';b.textContent=item.title;b.dataset.lab=item.id;b.addEventListener('click',()=>select(item.id,true));catalog.append(b);}
+for(const module of modules){const group=document.createElement('details'),heading=document.createElement('summary');heading.textContent=module.title;group.append(heading);for(const [chapter,id] of module.chapters){const item=labs.find(l=>l.id===id),p=document.createElement('div');p.className='chapter';const title=document.createElement('span');title.textContent=chapter;p.append(title);if(item){const b=document.createElement('button');b.type='button';b.textContent=item.title;b.dataset.lab=item.id;b.addEventListener('click',()=>select(item.id,true));p.append(b);}else{const status=document.createElement('small');status.textContent='Planned';p.append(status);}group.append(p);}catalog.append(group);}
 function select(id,updateURL=false){
  lab=labs.find(l=>l.id===id)||labs[0];values=Object.fromEntries(lab.params.map(p=>[p.id,p.value]));time=0;lastRead=-Infinity;dirty=true;
  $('category').textContent=lab.category;$('lab-title').textContent=lab.title;$('description').textContent=lab.description;$('equation').textContent=lab.equation;$('notes').textContent=lab.notes;
  canvas.setAttribute('aria-label',lab.title+' — '+lab.description+' Numerical results are available below the diagram.');
- for(const b of catalog.children)b.setAttribute('aria-pressed',String(b.dataset.lab===lab.id));
+ for(const b of catalog.querySelectorAll('button[data-lab]')){const active=b.dataset.lab===lab.id;b.setAttribute('aria-pressed',String(active));if(active)b.closest('details').open=true;}
  $('parameters').replaceChildren();$('copy-status').textContent='';
  for(const p of lab.params){
  const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label'),caption=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');

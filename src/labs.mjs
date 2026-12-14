@@ -10,7 +10,7 @@ function grid(c,w,h) {for(let x=0;x<w;x+=32)line(c,x,0,x,h,'#17273a');for(let y=
 function wavefronts(c,w,h,x,y,angle,index,t,upper,reflected=false) {
   // Wave normals follow propagation; parallel phase planes meet at the boundary.
   const dx=Math.sin(angle),dy=(reflected?-1:1)*Math.cos(angle), spacing=48/index;
-  const phase=(t*42)%48/index;
+  const phase=((t*42)%48)/index;
   c.save();c.beginPath();c.rect(0,upper?0:y,w,upper?y:h-y);c.clip();
   for(let k=-Math.ceil((w+h)/spacing);k<=Math.ceil((w+h)/spacing);k++){
     const d=k*spacing+phase,cx=x+dx*d,cy=y+dy*d;

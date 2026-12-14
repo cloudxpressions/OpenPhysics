@@ -12,6 +12,10 @@ An open-source, browser-based physics laboratory and embeddable JavaScript simul
 | Projectile motion | Independent motion components, flight time, range and height |
 | Simple pendulum | Small-angle oscillation, period, gravity and length |
 
+## Curriculum and public demo
+
+Nine learning modules span mathematical tools through advanced physics. The chapter catalog distinguishes available experiments from planned chapters. See [GitHub Pages publishing instructions](docs/PUBLISHING.md).
+
 ## Run locally
 
 Requires Node.js 20+ (no npm dependencies).
@@ -40,6 +44,7 @@ Available IDs: refraction, projectile, pendulum. No accounts, tracking, backend 
 ## Architecture
 
 - `src/physics.mjs`: independent, SI-unit physics models
+- `src/curriculum.mjs`: ordered modules and chapter mapping
 - `src/labs.mjs`: experiment metadata, controls, readings and canvas rendering
 - `src/app.mjs`: experiment selection, lifecycle, controls and animation
 - `tests/`: numerical regression tests using Node's built-in test runner

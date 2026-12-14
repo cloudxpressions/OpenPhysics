@@ -77,3 +77,9 @@ button,select{font-size:13px}h2{font-size:16px}.scene{min-height:54vw}
 #analysis{color:#16514b;font-weight:550}
 @media(max-width:930px){.pend .scene{min-height:clamp(320px,88vw,540px)}}
 @media(max-width:550px){.pend .instrument{gap:6px}.pend .instrument strong{font-size:14px}.pend .instrument small{font-size:9px}.pend .scene{margin-top:40px}.pend aside{gap:8px}.pend .camera button{min-height:30px}.pend .bar{padding-bottom:4px}}
+
+.live-meter{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:10px;background:#132f3e;color:#d4e5ec;padding:9px 12px;font-size:14px}
+.live-meter strong{font-size:19px;color:#78f0d0;font-variant-numeric:tabular-nums}
+.practicals aside{gap:12px}
+.practicals #tip{min-height:66px}
+.practicals .instrument .scale{min-width:30px}

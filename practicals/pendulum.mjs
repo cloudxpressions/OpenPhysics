@@ -5,7 +5,7 @@ const t=(a,b)=>ta?b:a,$=key=>document.getElementById(key);
 const title=t('Simple pendulum','தனிஊசல்'),url=n=>'?practical='+n+(ta?'&lang=ta':'')+(embed?'&embed=1':'');
 const p={L:1,angle:24,g:9.81,mass:.2,drag:0};
 let motion=initial(p),running=false,rate=1,view,last=0,watch=null,elapsed=null,manual=false,N=5,rows=[];
-try{rows=JSON.parse(localStorage.getItem('op-swing-v1')||'[]');}catch{}
+try{if(query.get('notebook')!=='temporary')rows=JSON.parse(localStorage.getItem('op-swing-v1')||'[]');}catch{}
 const fields=[
  ['L',t('Effective length','பயனுறு நீளம்'),.25,1.4,.01,'m'],
  ['angle',t('Release angle','விடு கோணம்'),-75,75,1,'°'],
@@ -113,7 +113,7 @@ function data(){
  return [['L (m)','θ₀ (°)','g (m/s²)','N','t (s)','T (s)','m (kg)','b (N·s/m)',t('Timing','நேரம்')],...rows.map(r=>[r.L,r.angle,r.g,r.N,r.t,(r.t/r.N).toFixed(3),r.mass,r.drag,r.manual?t('Manual','கைமுறை'):t('Auto','தானியங்கி')])];
 }
 function book(){
- try{localStorage.setItem('op-swing-v1',JSON.stringify(rows));}catch{}
+ try{if(query.get('notebook')!=='temporary')localStorage.setItem('op-swing-v1',JSON.stringify(rows));}catch{}
  set('count',rows.length);$('undo').disabled=$('csv').disabled=!rows.length;
  const table=$('table');table.replaceChildren();$('analysis').replaceChildren();
  if(!rows.length){table.textContent=t('Run a trial to add your first measurement.','முதல் அளவீட்டிற்குச் சோதனையை இயக்கவும்.');return;}

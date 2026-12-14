@@ -9,7 +9,7 @@
 const q=new URLSearchParams(location.search);
 const concepts=q.has('lab')&&(q.get('lab')!=='pendulum'||q.get('view')==='concept');
 const style=document.createElement('link');
-style.rel='stylesheet';style.href=concepts?'./styles.css?v=0.3.1':'./practicals/lab.css?v=1';
+style.rel='stylesheet';style.href=concepts?'./styles.css?v=0.3.1':'./practicals/lab.css?v=3';
 document.head.append(style);
 if(!concepts)document.documentElement.classList.add('loading');
 </script>
@@ -17,8 +17,8 @@ if(!concepts)document.documentElement.classList.add('loading');
 <script type="module">
 try{
  if(concepts)await import('./src/app.mjs?v=0.3.1');
- else if(['1','2','3'].includes(q.get('practical')))await import('./practicals/app.mjs?v=2');
- else await import('./practicals/pendulum.mjs?v=2');
+ else if(['1','2','3'].includes(q.get('practical')))await import('./practicals/app.mjs?v=3');
+ else await import('./practicals/pendulum.mjs?v=3');
 }finally{document.documentElement.classList.remove('loading');}
 </script>
 </head>

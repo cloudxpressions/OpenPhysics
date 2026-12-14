@@ -9,7 +9,7 @@ const url=n=>'?practical='+n+(ta?'&lang=ta':'')+(params.get('embed')==='1'?'&emb
 const old='./?lab=refraction'+(ta?'&lang=ta':'');
 const bookKey='openphysics-practical-1-'+id;
 let saved;
-try{saved=JSON.parse(localStorage.getItem(bookKey));}catch{}
+try{if(params.get("notebook")!=="temporary")saved=JSON.parse(localStorage.getItem(bookKey));}catch{}
 const rows=saved?.rows||[],diameters=saved?.diameters||[];
 const s={power:false,fine:false,index:0,pos:22,swap:false,align:20,aligned:false};
 let view,ends=0;
@@ -36,9 +36,10 @@ document.body.innerHTML=`
 <div class="row"><h2>${t('Bench controls','கருவி இயக்கம்')}</h2>${button('power','')}</div>
 <label>${settingName}</label>
 <div class="choices">${settings.map((v,i)=>button('set'+i,v+' '+unit)).join('')}</div>
-<div class="pair">${button('swap','')}${tg?'':button('fine','')}</div>
+<div class="pair">${button('swap','')}${tg?button('align',t('Align to 0°','0° அமை')):button('fine','')}</div>
 <div class="row"><label for="range">${tg?t('Coil alignment','சுருள் கோணம்'):t('Jockey position','தொடுகோல் நிலை')}</label><output id="position"></output></div>
 <div class="row range">${button('minus','−')}<input type="range" id="range" min="${tg?-45:0}" max="${tg?45:100}" step="${tg?1:.1}">${button('plus','+')}</div>
+<div class="live-meter" aria-live="polite"><span id="measured"></span><strong id="meter"></strong></div>
 <p id="tip" role="status"></p>
 ${button('save',t('Record reading','பதிவு செய்க'),'primary')}
 </aside></div>
@@ -53,8 +54,9 @@ ${button('save',t('Record reading','பதிவு செய்க'),'primary')
 $('choose').onchange=e=>location.href=url(e.target.value);
 for(const [key,label] of Object.entries({out:t('Zoom out','சிறிதாக்கு'),in:t('Zoom in','பெரிதாக்கு'),minus:t('Decrease','குறைக்க'),plus:t('Increase','அதிகரிக்க')}))$(key).setAttribute('aria-label',label);
 for(const mode of ['home','top','out','in'])$(mode).onclick=()=>view?.view(mode);
-function persist(){try{localStorage.setItem(bookKey,JSON.stringify({rows,diameters}));}catch{}}
+function persist(){if(params.get("notebook")==="temporary")return;try{localStorage.setItem(bookKey,JSON.stringify({rows,diameters}));}catch{}}
 const side=swap=>bridge?(swap?'X | R':'R | X'):tg?(swap?'− I':'+ I'):(swap?'Daniell':'Leclanché');
+if(tg)$('align').onclick=()=>act('pos',0);
 const done=()=>rows.some(r=>r.index===s.index&&r.swap===s.swap);
 function update(){
  const o=observation(id,s),on=s.power;
@@ -76,17 +78,34 @@ function update(){
  }
  $('value').textContent=tg?(on?o.setting:0)+' A':pos;
  $('reading').textContent=!on?'—':tg?o.angle.toFixed(1)+'°':(o.ok||Math.abs(o.delta)<1e-8)?t('Null','சுழி'):o.needle>0?t('Right +','வலது +'):t('Left −','இடது −');
+ if(tg){
+   $('align').disabled=on||s.aligned;
+   $('power').textContent=on?t('Switch off','அணை'):t('Switch on','இயக்கு');
+   $('measured').textContent=(on?(s.swap?'−':'+')+o.setting:'0')+' A · '+t('Deflection','விலக்கம்');
+   $('meter').textContent=(on&&o.angle>0?'+':'')+(on?o.angle.toFixed(1):'0.0')+'°';
+   if(!on)$('reading').textContent='0.0°';
+ }else{
+   $('measured').textContent=t('Detector','விலக்கம்')+' · '+pos;
+   $('meter').textContent=on?$('reading').textContent:t('Off','அணை');
+ }
  $('pin').style.left=50+47*(tg?o.angle/90:o.needle)+'%';
  let tip='';
- if(tg&&!s.aligned)tip=t('Align the coil at 0° before closing the key.','சாவியை மூடும் முன் சுருளை 0° இல் வைக்கவும்.');
- else if(done())tip=t('Saved. Switch sides or choose another setting.','பதிவானது. திசையை அல்லது மதிப்பை மாற்றுக.');
- else if(!on)tip=t('Close the key to begin measuring.','அளக்கச் சாவியை மூடவும்.');
+ if(tg&&!s.aligned)tip=t('Use Align to 0° or centre the slider, then switch on.','சாவியை மூடும் முன் சுருளை 0° இல் வைக்கவும்.');
+ else if(done()){
+   const paired=rows.some(r=>r.index===s.index&&r.swap!==s.swap);
+   tip=(tg?o.angle.toFixed(1)+'° · ':'')+(paired?t('Pair saved. Select another setting.','இணை பதிவானது. வேறு மதிப்பைத் தேர்க.'):
+    tg?t('Saved. Reverse the current to record the other direction.','பதிவானது. மின்னோட்டத்தை எதிர்த்திசையில் செலுத்தவும்.'):
+    bridge?t('Saved. Swap R and X, then close the key.','பதிவானது. R, X ஐ இடமாற்றிச் சாவியை மூடுக.'):t('Saved. Select the other cell and close the key.','பதிவானது. மற்ற கலத்தைத் தேர்ந்து சாவியை மூடுக.'));
+ }
+ else if(!on)tip=tg?t('Switch on to read the compass.','திசைகாட்டியைப் படிக்க இயக்கவும்.'):t('Close the key to begin measuring.','அளக்கச் சாவியை மூடவும்.');
  else if(!tg&&ends!==3)tip=ends===1?t('Test end B at 95–100 cm.','B முனையை 95–100 செ.மீ இல் சோதிக்கவும்.'):t('Test end A at 0–5 cm.','A முனையை 0–5 செ.மீ இல் சோதிக்கவும்.');
- else if(o.ok)tip=t('Ready to record.','பதிவு செய்யலாம்.');
+ else if(o.ok)tip=tg?t('Read the pointer and record this direction.','முள்ளின் விலக்கைப் படித்துப் பதிவு செய்க.'):t('Ready to record.','பதிவு செய்யலாம்.');
  else if(!tg&&!s.fine&&Math.abs(o.delta)<=.08)tip=t('Near balance. Tap Protected to use fine sensitivity.','சமநிலைக்கு அருகில். பாதுகாப்பைத் தொட்டு நுண் நிலைக்கு மாறுக.');
  else tip=o.needle>0?t('Move the jockey toward B.','தொடுகோலை B நோக்கி நகர்த்துக.'):t('Move the jockey toward A.','தொடுகோலை A நோக்கி நகர்த்துக.');
  $('tip').textContent=rows.length===total?t('All pairs recorded. Complete the observation book below.','அனைத்து அளவுகளும் பதிவாயின. கீழே பதிவேட்டை நிறைவு செய்க.'):tip;
  $('power').disabled=tg&&!s.aligned;
+ $('save').textContent=done()?t('Reading saved ✓','பதிவானது ✓'):t('Record reading','பதிவு செய்க');
+ if(tg)$('swap').textContent=t('Reverse','திருப்பு')+' → '+(s.swap?'+ I':'− I');
  $('save').disabled=!o.ok||done()||(!tg&&ends!==3);
  view?.update(o);
 }
@@ -96,7 +115,7 @@ function act(key,v){
    s.power=!s.power;s.fine=false;
  }else if(key==='setting'||key==='swap'){
    if(key==='swap')s.swap=!s.swap;else s.index=v??(s.index+1)%settings.length;
-   s.fine=false;s.power=false;
+   s.fine=false;if(!tg)s.power=false;
  }else if(key==='pos'){
    if(tg){if(s.power)return;s.align=Math.max(-45,Math.min(45,Math.round(v)));s.aligned=s.align===0;}
    else{s.pos=Math.max(0,Math.min(100,Math.round(v*10)/10));if(Math.abs(observation(id,s).delta)>.08)s.fine=false;}
@@ -112,14 +131,14 @@ $('save').onclick=()=>{
  const o=observation(id,s);
  if(!o.ok||done()||(!tg&&ends!==3))return;
  rows.push({index:s.index,swap:s.swap,setting:o.setting,reading:tg?+o.angle.toFixed(1):s.pos});
- s.power=false;s.fine=false;book();update();
+ if(!tg){s.power=false;s.fine=false;}book();update();
 };
 $('undo').onclick=()=>{rows.pop();book();update();};
 function matrix(){
  return [[unit,t('Position','நிலை'),tg?'θ (°)':'ℓ (cm)',...(bridge?['X (Ω)']:[])],...rows.map(r=>[r.setting,side(r.swap),r.reading.toFixed(1),...(bridge?[wireX(r.setting,r.reading,r.swap).toFixed(3)]:[])])];
 }
 $('csv').onclick=()=>{
- const data=matrix();if(diameters.length)data.push([],['d (mm)'],...diameters.map(v=>[v]));
+ const data=matrix();if(tg){const pairs=reducePairs(id,rows);if(pairs.length)data.push([],['I (A)','BH (µT)'],...pairs.map(r=>[r.setting,r.value.toFixed(3)]));}if(diameters.length)data.push([],['d (mm)'],...diameters.map(v=>[v]));
  const file=URL.createObjectURL(new Blob(['\ufeff'+data.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}));
  const a=document.createElement('a');a.href=file;a.download='OpenPhysics-0'+id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(file),1000);
 };
@@ -131,8 +150,10 @@ function book(){
  $('gauge').replaceChildren();$('result').replaceChildren();
  if(!pairs.length)return;
  const avg=mean(pairs.map(r=>r.value));
- const metric=bridge?'X̄ (Ω)':tg?'Bᴴ (µT)':'ε₁/ε₂';
- $('table').insertAdjacentHTML('beforeend','<p>'+metric+' · '+pairs.map(p=>p.value.toFixed(3)).join(' / ')+'</p>');
+ const metric=bridge?'X̄ (Ω)':tg?'Bₕ (µT)':'ε₁/ε₂';
+ const summary=document.createElement('p');
+ summary.textContent=metric+' · '+pairs.map(p=>p.setting+' '+unit+' → '+p.value.toFixed(3)).join(' / ');
+ $('table').append(summary);
  if(rows.length!==total)return;
  if(bridge&&diameters.length<6){
    const i=diameters.length;
